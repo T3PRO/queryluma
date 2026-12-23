@@ -1,0 +1,10 @@
+/node_modules/
+/bundle/
+/dist/
+/.env
+/.env.*
+/.npmrc
+*.AppImage
+*.db
+*.sqlite
+*.sqlite3

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="arc" data-mode="dark" data-fx="full">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:">
+  <title>QueryLuma</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="bg" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <button class="brand" id="brand" title="Home (Esc)">
+      <span class="reactor" aria-hidden="true">
+        <svg class="rx-ticks fx-spin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg>
+        <svg class="rx-seg fx-spin-rev" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/></svg>
+        <svg class="rx-core" viewBox="0 0 40 40"><path class="mk-hex" d="M20 8.5 29.9 14.2V25.8L20 31.5 10.1 25.8V14.2Z"/><ellipse cx="20" cy="16.2" rx="5.4" ry="2"/><path d="M14.6 16.2V23.3C14.6 24.6 17 25.6 20 25.6S25.4 24.6 25.4 23.3V16.2M14.6 19.8C14.6 21.1 17 22.1 20 22.1S25.4 21.1 25.4 19.8"/><path class="mk-tail" d="M23.4 24.4 27.6 28.6"/></svg>
+      </span>
+      <span class="brand-text"><b class="wordmark">QUERY<em>LUMA</em></b><small>SQL ARCADE</small></span>
+    </button>
+    <button id="btn-back" class="back-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>HOME</span></button>
+    <div id="crumb"></div>
+    <button id="db-chip" class="chip-btn" title="Switch database (Ctrl+D)" hidden><i class="led"></i><span id="db-chip-name">—</span><span id="db-chip-kind" class="kind-badge">SQLITE</span><span id="db-chip-safe" class="safe-badge" hidden>SAFE</span></button>
+    <span class="spacer"></span>
+    <span id="busy" hidden><i class="spinner"></i><span id="busy-text">RUNNING</span><button id="btn-stop" class="mini" title="Stop the query">STOP</button></span>
+    <button id="rank-chip" class="chip-btn" title="Your rank and skill map">
+      <span class="rank-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20.5 7.3V16.7L12 21.5 3.5 16.7V7.3Z"/><path class="re-in" d="M12 7 16.3 9.5V14.5L12 17 7.7 14.5V9.5Z"/></svg><b id="rank-n">1</b></span>
+      <span class="rank-text"><b id="rank-name">CADET</b><span class="rank-bar"><i id="rank-fill"></i></span></span>
+      <span id="rank-xp" class="rank-xp">0 XP</span>
+    </button>
+    <span id="star-chip" class="stat-chip" title="Stars earned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.8l6-.7Z"/></svg><b id="star-n">0</b></span>
+    <span id="streak" class="streak" title="Days in a row with activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.2 1.6.9 2.6 2 3.1C10.6 8.6 11.2 5.6 12 3Z"/></svg><b id="streak-n">0</b></span>
+    <button id="btn-codex" title="Codex: syntax cards for every clause (K)" aria-pressed="false">CODEX</button>
+    <button id="btn-sound" class="icon" title="Sound on/off" aria-label="Sound" aria-pressed="true"></button>
+    <button id="btn-settings" class="icon" title="Settings (Ctrl+,)" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    </button>
+  </header>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <section id="home" class="screen" aria-label="Home"></section>
+  <section id="world" class="screen" aria-label="Campaign map" hidden></section>
+  <section id="skills" class="screen" aria-label="Skill map" hidden></section>
+
+  <div id="workspace" hidden>
+    <aside id="hud" class="glass hud-frame" aria-label="Database">
+      <div class="hud-tabs" role="tablist">
+        <button role="tab" data-tab="schema" aria-selected="true">SCHEMA</button>
+        <button role="tab" data-tab="field" aria-selected="false">FIELD OPS</button>
+      </div>
+      <div class="hud-content">
+        <section data-pane="schema"></section>
+        <section data-pane="field" hidden></section>
+      </div>
+    </aside>
+    <aside id="goal" class="glass hud-frame" aria-label="Level goal" hidden></aside>
+
+    <main id="stage">
+      <div id="toolbar">
+        <div id="view-switch" role="radiogroup" aria-label="View">
+          <button role="radio" data-view="build" aria-checked="true" title="Drag-and-drop blocks (1)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="10" height="6" rx="1"/><rect x="7.5" y="14" width="13" height="6" rx="1"/></svg>BLOCKS</button>
+          <button role="radio" data-view="code" aria-checked="false" title="Type SQL (2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>CODE</button>
+        </div>
+        <span class="tb-sep"></span>
+        <button id="btn-undo" class="mini-tb" title="Undo (Ctrl+Z)">UNDO</button>
+        <button id="btn-redo" class="mini-tb" title="Redo (Ctrl+Shift+Z)">REDO</button>
+        <button id="btn-clear" class="mini-tb" title="Clear the blocks or the editor">CLEAR</button>
+        <span class="spacer"></span>
+        <span id="run-hint" class="run-hint"></span>
+        <button id="btn-run" class="primary run" title="Run (Ctrl+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5Z"/></svg>RUN<kbd>Ctrl ⏎</kbd></button>
+      </div>
+      <div id="brief" hidden></div>
+      <div id="views">
+        <div id="view-build" class="view"></div>
+        <div id="view-code" class="view" hidden></div>
+      </div>
+      <div id="dock">
+        <div class="resize-row" data-resize="dock" role="separator" tabindex="0" aria-label="Resize results" aria-orientation="horizontal"><span class="grip-handle"></span></div>
+        <div id="dock-tabs" role="tablist"></div>
+        <div id="dock-body"></div>
+      </div>
+    </main>
+  </div>
+
+  <aside id="panel" class="glass hud-frame" aria-label="Codex" hidden>
+    <div id="panel-content"></div>
+  </aside>
+
+  <div id="boot" aria-hidden="true">
+    <div class="boot-core"><i></i><i></i><i></i></div>
+    <pre><span style="--i:0">QUERYLUMA · SQL ARCADE</span><span style="--i:1">SQLITE ENGINE ········ LOADING</span><span style="--i:2">CAMPAIGN ············· 9 WORLDS · 86 LEVELS</span><span style="--i:3">SKILL MAP ············ 40 NODES</span><span style="--i:4">ONLINE</span></pre>
+  </div>
+  <div id="modal" class="modal" hidden></div>
+  <div id="drag-layer" aria-hidden="true"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

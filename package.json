@@ -1,0 +1,60 @@
+{
+  "name": "queryluma",
+  "version": "1.1.0",
+  "description": "Holographic SQL workbench: drag-and-drop query blocks, missions, ranks and mastery on built-in or your own databases (SQLite, PostgreSQL, MySQL)",
+  "author": "Indrajeet Goudpatil",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node build.js",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --linux dir",
+    "dist:appimage": "npm run build && electron-builder --linux AppImage --x64 --publish never"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/orbitron": "^5.3.0",
+    "@fontsource/rajdhani": "^5.3.0",
+    "electron": "41.7.1",
+    "electron-builder": "26.15.3",
+    "esbuild": "^0.28.2",
+    "sql.js": "^1.17.0"
+  },
+  "build": {
+    "appId": "dev.queryluma.app",
+    "productName": "QueryLuma",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/main/**/*",
+      "bundle/**/*",
+      "build/icon.png"
+    ],
+    "linux": {
+      "target": "dir",
+      "category": "Development",
+      "icon": "build/icons",
+      "executableName": "queryluma",
+      "synopsis": "Holographic SQL workbench",
+      "maintainer": "Indrajeet Goudpatil <65722938+T3PRO@users.noreply.github.com>"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "electronVersion": "41.7.1",
+    "npmRebuild": false,
+    "appImage": {
+      "artifactName": "QueryLuma.AppImage"
+    }
+  },
+  "desktopName": "queryluma.desktop",
+  "homepage": "https://github.com/T3PRO/queryluma",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/T3PRO/queryluma.git"
+  }
+}
